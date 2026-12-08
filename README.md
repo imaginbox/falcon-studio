@@ -55,7 +55,13 @@ git push origin v1.0.0
 3. Le workflow GitHub Actions (`.github/workflows/release.yml`) construit l'installateur, crée la release et y joint `latest.yml`.
 4. Les applications installées détectent la nouvelle version, téléchargent l'installateur et proposent le redémarrage.
 
-La vérification manuelle est disponible dans le menu **Aide → Vérifier les mises à jour**.
+## Mises à jour
+
+L'application vérifie GitHub au démarrage. Une bannière dans l'application affiche la progression du téléchargement, puis un bouton **Redémarrer** apparaît quand la mise à jour est prête. Le téléchargement est incrémental grâce au fichier `.blockmap` publié avec chaque release : seules les parties modifiées sont récupérées. L'installation se fait silencieusement au redémarrage, sans assistant ni réinstallation manuelle, et sans toucher à `%APPDATA%\Falcon Studio`.
+
+Le détail est accessible dans **Paramètres → Mises à jour** (version installée, état, vérification manuelle).
+
+La première mise à jour depuis une version installée manuellement peut nécessiter un téléchargement complet ; les suivantes sont incrémentales.
 
 ## Licence
 

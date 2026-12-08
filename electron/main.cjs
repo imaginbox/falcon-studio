@@ -33,6 +33,13 @@ let mainWindow = null;
 let backendChild = null;
 let apiUrl = null;
 let backendReady = false;
+let updateState = {
+  state: "idle", // idle | checking | available | downloading | ready | current | error
+  version: null,
+  percent: 0,
+  error: null,
+  lastCheck: null,
+};
 
 function log(...args) {
   const line = `[${new Date().toISOString()}] ${args.map((a) => (typeof a === "string" ? a : String(a))).join(" ")}\n`;
@@ -332,31 +339,44 @@ function killBackend() {
 /* Mises à jour                                                        */
 /* ------------------------------------------------------------------ */
 
+function publishUpdate(patch) {
+  updateState = { ...updateState, ...patch };
+  sendToRenderer("update:state", updateState);
+}
+
 function setupUpdates() {
   if (!app.isPackaged) return;
 
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
+  // Le fichier .blockmap publié avec chaque release permet un téléchargement
+  // incrémental : seuls les blocs modifiés sont récupérés.
+  autoUpdater.disableDifferentialDownload = false;
   autoUpdater.setFeedURL({ provider: "github", owner: "imaginbox", repo: "falcon-studio", releaseType: "release" });
 
-  autoUpdater.on("checking-for-update", () => log("vérification des mises à jour…"));
+  autoUpdater.on("checking-for-update", () => {
+    log("vérification des mises à jour…");
+    publishUpdate({ state: "checking" });
+  });
   autoUpdater.on("update-available", (info) => {
     log("mise à jour disponible:", info.version);
-    sendToRenderer("update:status", { state: "available", version: info.version });
+    publishUpdate({ state: "available", version: info.version, percent: 0, error: null });
   });
-  autoUpdater.on("update-not-available", () => sendToRenderer("update:status", { state: "current" }));
-  autoUpdater.on("download-progress", (p) => sendToRenderer("update:progress", Math.round(p.percent)));
-  autoUpdater.on("error", (err) => log("erreur de mise à jour:", err.message));
-  autoUpdater.on("update-downloaded", async (info) => {
-    const result = await dialog.showMessageBox(mainWindow, {
-      type: "question",
-      buttons: ["Installer et redémarrer", "Plus tard"],
-      defaultId: 0,
-      title: "Mise à jour disponible",
-      message: `Falcon Studio ${info.version} est prêt à être installé.`,
-      detail: "L'application redémarrera après l'installation.",
-    });
-    if (result.response === 0) autoUpdater.quitAndInstall(false, true);
+  autoUpdater.on("update-not-available", () => {
+    publishUpdate({ state: "current", version: app.getVersion(), percent: 0, error: null, lastCheck: new Date().toISOString() });
+  });
+  autoUpdater.on("download-progress", (p) => {
+    publishUpdate({ state: "downloading", percent: Math.round(p.percent) });
+  });
+  autoUpdater.on("error", (err) => {
+    log("erreur de mise à jour:", err.message);
+    publishUpdate({ state: "error", error: err.message });
+  });
+  autoUpdater.on("update-downloaded", (info) => {
+    log("mise à jour téléchargée:", info.version);
+    // Plus de boîte de dialogue système : l'application affiche elle-même
+    // le bouton de redémarrage (voir UpdateBanner).
+    publishUpdate({ state: "ready", version: info.version, percent: 100, error: null, lastCheck: new Date().toISOString() });
   });
 
   setTimeout(() => {
@@ -372,12 +392,19 @@ ipcMain.on("app:version", (event) => {
   event.returnValue = app.getVersion();
 });
 ipcMain.handle("backend:info", () => ({ apiUrl, ready: backendReady }));
+ipcMain.handle("updates:state", () => updateState);
+ipcMain.handle("updates:install", () => {
+  if (!app.isPackaged) return;
+  log("installation de la mise à jour…");
+  autoUpdater.quitAndInstall(false, true);
+});
 ipcMain.handle("updates:check", async () => {
   if (!app.isPackaged) return { skipped: true };
   try {
     const result = await autoUpdater.checkForUpdates();
     return { ok: true, version: result?.updateInfo?.version ?? null };
   } catch (error) {
+    publishUpdate({ state: "error", error: error.message });
     return { ok: false, error: error.message };
   }
 });

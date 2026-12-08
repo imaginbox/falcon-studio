@@ -2,7 +2,7 @@
   "name": "falcon-studio",
   "productName": "Falcon Studio",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "FALCON STUDIO — Local AI Video Studio",
   "main": "electron/main.cjs",
   "type": "module",

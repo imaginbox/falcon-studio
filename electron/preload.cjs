@@ -8,7 +8,9 @@ contextBridge.exposeInMainWorld("falconDesktop", {
   backendUrl,
   getVersion: () => ipcRenderer.sendSync("app:version"),
   getBackendInfo: () => ipcRenderer.invoke("backend:info"),
+  getUpdateState: () => ipcRenderer.invoke("updates:state"),
   checkForUpdates: () => ipcRenderer.invoke("updates:check"),
+  installUpdate: () => ipcRenderer.invoke("updates:install"),
   openExternal: (url) => ipcRenderer.invoke("app:open-external", url),
   on: (channel, callback) => {
     const listener = (_event, ...args) => callback(...args);

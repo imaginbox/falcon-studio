@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { DirectorSettings } from "./DirectorSettings";
-import { Check, ChevronRight, FlaskConical, Loader2, Plug, Play, Repeat, RotateCcw, Server, SkipForward, Settings2, Workflow, type LucideIcon } from "lucide-react";
+import { UpdatePanel } from "./UpdatePanel";
+import { Check, ChevronRight, FlaskConical, Loader2, Plug, Play, RefreshCw, Repeat, RotateCcw, Server, SkipForward, Settings2, Workflow, type LucideIcon } from "lucide-react";
 import { api, DEFAULT_API_URL } from "../services/apiService";
 import type { ApiMode, Settings } from "../types";
 import { cn } from "../utils/cn";
@@ -45,7 +46,7 @@ function Row({ icon: Icon, label, children }: { icon: LucideIcon; label: string;
 }
 
 export function SettingsModal({ settings, apiMode, onApply, onClose, onOpenMapper, toast }: Props) {
-  const [tab, setTab] = useState<"studio" | "director">("studio");
+  const [tab, setTab] = useState<"studio" | "director" | "update">("studio");
   const noop = () => {};
   const [draft, setDraft] = useState<Settings>(settings);
   const [test, setTest] = useState<"idle" | "busy" | "ok" | "ko">("idle");
@@ -83,11 +84,23 @@ export function SettingsModal({ settings, apiMode, onApply, onClose, onOpenMappe
           >
             <Sparkles size={12} /> AI Director
           </button>
+          <button
+            type="button"
+            onClick={() => setTab("update")}
+            className={cn(
+              "flex h-7 items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold transition-all",
+              tab === "update" ? "bg-[#D2FF00] text-black" : "text-zinc-400 hover:text-white",
+            )}
+          >
+            <RefreshCw size={12} /> Mises à jour
+          </button>
         </div>
       }
     >
       {tab === "director" ? (
         <DirectorSettings toast={toast ?? noop} />
+      ) : tab === "update" ? (
+        <UpdatePanel />
       ) : (
       <div className="space-y-2 p-4">
         <button

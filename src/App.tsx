@@ -9,6 +9,7 @@ import { WorkflowMapper } from "./components/mapper/WorkflowMapper";
 import { MediaManager } from "./components/MediaManager";
 import { SettingsModal } from "./components/SettingsModal";
 import { Toasts } from "./components/Toasts";
+import { UpdateBanner } from "./components/UpdateBanner";
 import { cn } from "./utils/cn";
 
 const RAIL_INSET = 96; // 12px gap + 72px rail + 12px gap
@@ -70,6 +71,7 @@ export default function App() {
       />
 
       <HistoryRail clips={s.clips} activeId={s.activeId} job={s.job} onSelect={s.selectClip} hidden={immersive} />
+      <UpdateBanner />
 
       <div
         ref={bottomRef}
