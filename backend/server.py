@@ -1036,6 +1036,15 @@ async def director_config_test(body: dict = Body(...)) -> dict:
     return await director.test_connection(body)
 
 
+@_route("/director/models", ["POST"])
+async def director_models(body: dict = Body(...)) -> dict:
+    """Liste les modèles disponibles chez le fournisseur configuré."""
+    try:
+        return await director.list_models(body)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail=str(exc)[:200])
+
+
 @_route("/stitch", ["POST"])
 async def stitch(body: dict = Body(...)) -> dict:
     ids = [str(i) for i in (body.get("clip_ids") or [])]

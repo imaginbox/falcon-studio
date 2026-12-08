@@ -68,6 +68,8 @@ Le bouton **🎬 Scénario** de la barre supérieure (ou l'icône clapper dans l
 
 La durée cible de 5 s est transmise au backend, qui ajuste les frames du workflow ComfyUI (24 fps par défaut). La durée réelle du MP4 dépend donc aussi du workflow utilisé.
 
+Dans **Paramètres → AI Director**, le bouton **Charger les modèles** interroge le fournisseur avec votre clé et remplit une liste déroulante. Préférez un modèle concret (ex. `openai/gpt-4o-mini`, `deepseek/deepseek-chat`) à `openrouter/auto`, qui échoue fréquemment. En cas d'échec du test, le message d'erreur complet s'affiche sous le bouton **Test Connection**.
+
 ## Workflows et modèles
 
 Falcon Studio n'importe **pas** automatiquement les workflows enregistrés dans ComfyUI (ils vivent dans le navigateur de ComfyUI). Pour générer, importez un graphique exporté depuis ComfyUI via **Save (API Format)** :

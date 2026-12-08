@@ -65,6 +65,14 @@ export function saveSettings(s) {
   }
 }
 
+const FALLBACK_MODELS = {
+  openrouter: ["openai/gpt-4o-mini", "deepseek/deepseek-chat", "meta-llama/llama-3.3-70b-instruct", "google/gemini-2.0-flash-001"],
+  groq: ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "deepseek-r1-distill-llama-70b"],
+  deepseek: ["deepseek-chat", "deepseek-reasoner"],
+  gemini: ["gemini-2.0-flash", "gemini-2.5-flash", "gemini-2.5-pro"],
+  custom: [],
+};
+
 const uid = () => Math.random().toString(36).slice(2, 10);
 const ALL_MODES = ["t2v", "frames", "refs", "edit", "extend"];
 const SLOTS = ["prompt", "size", "frames", "seed", "start", "endref"];
@@ -500,6 +508,11 @@ class ApiService {
   async testDirector(cfg) {
     if (!this.isLive) return mockBackend.testDirector(cfg);
     return this.request("/director/test", { method: "POST", json: cfg, timeout: 20000 });
+  }
+
+  async listDirectorModels(cfg) {
+    if (!this.isLive) return { models: FALLBACK_MODELS[cfg?.preset] ?? [], count: 0 };
+    return this.request("/director/models", { method: "POST", json: cfg, timeout: 20000 });
   }
 
   async directorExpand(params) {

@@ -94,12 +94,47 @@ def _chat_url(cfg: dict) -> str:
     return f"{base}/chat/completions"
 
 
-async def _chat(cfg: dict, messages: list[dict], temperature: float = 0.95, max_tokens: int = 4000) -> str:
-    url = _chat_url(cfg)
+def _auth_headers(cfg: dict) -> dict[str, str]:
     headers = {"Content-Type": "application/json"}
     key = str(cfg.get("api_key") or "").strip()
     if key:
         headers["Authorization"] = f"Bearer {key}"
+    base = str(cfg.get("base_url") or "").lower()
+    if "openrouter" in base:
+        headers["HTTP-Referer"] = "https://falcon.studio"
+        headers["X-Title"] = "Falcon Studio"
+    return headers
+
+
+async def list_models(cfg: dict) -> dict:
+    """Récupère la liste des modèles exposés par le fournisseur OpenAI-compatible."""
+    base = str(cfg.get("base_url") or "").strip().rstrip("/")
+    if not base:
+        raise ValueError("Base URL vide")
+    url = f"{base}/models"
+    async with httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=8.0)) as client:
+        r = await client.get(url, headers=_auth_headers(cfg))
+    if r.status_code >= 400:
+        raise ValueError(f"{r.status_code} : {r.text[:200]}")
+    data = r.json()
+    raw = data.get("data") if isinstance(data, dict) else None
+    if raw is None and isinstance(data, dict):
+        raw = data.get("models")
+    models: list[str] = []
+    if isinstance(raw, list):
+        for item in raw:
+            if isinstance(item, dict):
+                mid = str(item.get("id") or item.get("name") or "").strip()
+            else:
+                mid = str(item).strip()
+            if mid and mid not in models:
+                models.append(mid)
+    return {"models": models[:300], "count": len(models)}
+
+
+async def _chat(cfg: dict, messages: list[dict], temperature: float = 0.95, max_tokens: int = 4000) -> str:
+    url = _chat_url(cfg)
+    headers = _auth_headers(cfg)
     body: dict[str, Any] = {
         "model": str(cfg.get("model") or "").strip() or "default",
         "messages": messages,

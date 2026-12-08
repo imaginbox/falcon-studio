@@ -69,6 +69,7 @@ export interface ApiServiceType {
   getDirectorConfig(): Promise<DirectorConfig>;
   saveDirectorConfig(cfg: DirectorConfig): Promise<DirectorConfig>;
   testDirector(cfg: DirectorConfig): Promise<{ ok: boolean; error?: string; model?: string; reply?: string }>;
+  listDirectorModels(cfg: DirectorConfig): Promise<{ models: string[]; count: number }>;
   directorExpand(params: { idea: string; numSegments: number; mode: Mode; styleHint?: string }): Promise<{ clips: StoryboardClip[]; title?: string; logline?: string; source: "llm" | "fallback"; model?: string }>;
   runJob(params: GenerateParams, handlers?: RunHandlers): RunHandle;
 }

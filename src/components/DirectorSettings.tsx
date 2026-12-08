@@ -10,6 +10,7 @@ import {
   KeyRound,
   Loader2,
   Plug,
+  RefreshCw,
   Save,
   Waves,
   Zap,
@@ -50,6 +51,9 @@ export function DirectorSettings({ toast }: Props) {
   const [testError, setTestError] = useState("");
   const [showKey, setShowKey] = useState(false);
   const [promptOpen, setPromptOpen] = useState(false);
+  const [models, setModels] = useState<string[]>([]);
+  const [loadingModels, setLoadingModels] = useState(false);
+  const [modelError, setModelError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -90,6 +94,21 @@ export function DirectorSettings({ toast }: Props) {
     } catch (e) {
       setTest("ko");
       setTestError((e as Error).message.slice(0, 120));
+    }
+  };
+
+  const loadModels = async () => {
+    setLoadingModels(true);
+    setModelError("");
+    try {
+      const res = await api.listDirectorModels(cfg);
+      setModels(res.models ?? []);
+      if (!res.models?.length) setModelError("Aucun modèle renvoyé par le fournisseur.");
+    } catch (e) {
+      setModels([]);
+      setModelError((e as Error).message.slice(0, 160));
+    } finally {
+      setLoadingModels(false);
     }
   };
 
@@ -212,6 +231,39 @@ export function DirectorSettings({ toast }: Props) {
             aria-label="Modèle"
           />
         </div>
+        <div className="flex items-center gap-2">
+          <select
+            value={cfg.model}
+            onChange={(e) => patch({ model: e.target.value })}
+            aria-label="Choisir un modèle"
+            className={cn(inputCls, "min-w-0 flex-1")}
+          >
+            <option value="">{models.length ? "Choisir un modèle…" : "Modèles suggérés / chargés…"}</option>
+            {(models.length
+              ? models
+              : [
+                  "openai/gpt-4o-mini",
+                  "deepseek/deepseek-chat",
+                  "meta-llama/llama-3.3-70b-instruct",
+                  "google/gemini-2.0-flash-001",
+                  "openrouter/auto",
+                ]
+            ).map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+          <IconButton label="Charger les modèles du fournisseur" size="sm" onClick={loadModels} disabled={loadingModels}>
+            {loadingModels ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
+          </IconButton>
+        </div>
+        {modelError && <p className="px-1 text-[10px] text-red-300/80">Modèles : {modelError}</p>}
+        {cfg.model === "openrouter/auto" && (
+          <p className="px-1 text-[10px] text-amber-300/80">
+            « openrouter/auto » échoue parfois. Choisissez un modèle concret dans la liste ci-dessus.
+          </p>
+        )}
       </div>
 
       {/* Test */}
@@ -245,6 +297,19 @@ export function DirectorSettings({ toast }: Props) {
           Enregistrer
         </button>
       </div>
+      {test === "ko" && (
+        <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-[11px] leading-relaxed text-red-200">
+          <strong>Test échoué :</strong> {testError}
+          <span className="mt-1 block text-red-300/70">
+            Vérifiez la clé API, le modèle choisi et que le fournisseur est joignable depuis cette machine.
+          </span>
+        </div>
+      )}
+      {test === "ok" && (
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-200">
+          Connexion validée avec le modèle « {cfg.model || "par défaut"} ».
+        </div>
+      )}
 
       {/* System prompt */}
       <div className="overflow-hidden rounded-2xl bg-white/[0.03]">
