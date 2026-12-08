@@ -1,0 +1,43 @@
+appId: com.falconstudio.desktop
+productName: Falcon Studio
+copyright: Copyright © 2026 Falcon Studio
+
+directories:
+  buildResources: build
+  output: release
+
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+
+extraResources:
+  - from: backend
+    to: backend
+    filter:
+      - "**/*.py"
+      - requirements.txt
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.png
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Falcon Studio
+  installerLanguages:
+    - fr
+  artifactName: "Falcon Studio Setup ${version}.${ext}"
+
+publish:
+  provider: github
+  owner: imaginbox
+  repo: falcon-studio
+  releaseType: release

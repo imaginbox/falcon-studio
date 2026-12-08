@@ -1,0 +1,57 @@
+# FALCON STUDIO — Desktop
+
+Application de bureau Windows (Electron) pour **Falcon Studio**, le studio vidéo IA local.
+
+L'interface React/Vite est empaquetée dans l'application ; le backend Python est démarré automatiquement au lancement. Les mises à jour sont vérifiées au démarrage et installées depuis les [releases GitHub](https://github.com/imaginbox/falcon-studio/releases).
+
+## Installation
+
+1. Téléchargez `Falcon Studio Setup x.y.z.exe` depuis l'onglet **Releases**.
+2. Lancez l'installateur (installation par utilisateur, raccourcis Bureau et menu Démarrer).
+3. Au premier lancement, l'application prépare son environnement Python dans `%APPDATA%\falcon-studio\backend` (cela peut prendre une à deux minutes).
+
+> Le moteur ComfyUI et FFmpeg restent des composants externes : installez-les séparément pour les rendus réels. Sans eux, l'application fonctionne en **mode aperçu** avec des données simulées.
+
+## Données utilisateur
+
+Toutes les données modifiables (workflows importés, historique, vidéos générées, environnement Python) sont stockées dans :
+
+```
+%APPDATA%\falcon-studio\backend
+```
+
+La mise à jour de l'application ne supprime pas ce dossier.
+
+## Développement
+
+```bash
+npm install
+npm run icon            # génère build/icon.png (Pillow requis)
+npm run dev             # interface seule, http://127.0.0.1:5173
+npm run electron:dev    # Electron + interface (backend local non démarré automatiquement)
+```
+
+## Construire l'installateur
+
+```bash
+npm run dist            # génère release/Falcon Studio Setup <version>.exe + latest.yml
+```
+
+## Publier une mise à jour
+
+1. Mettez à jour `"version"` dans `package.json`.
+2. Créez et poussez un tag correspondant :
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+3. Le workflow GitHub Actions (`.github/workflows/release.yml`) construit l'installateur, crée la release et y joint `latest.yml`.
+4. Les applications installées détectent la nouvelle version, téléchargent l'installateur et proposent le redémarrage.
+
+La vérification manuelle est disponible dans le menu **Aide → Vérifier les mises à jour**.
+
+## Licence
+
+Projet privé — tous droits réservés.
