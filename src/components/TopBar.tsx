@@ -50,7 +50,10 @@ export function TopBar({ apiMode, status, onOpenMapper, onOpenSettings, onOpenMe
       {/* Right cluster */}
       <div className="pointer-events-auto flex items-center gap-2">
         <Tip label={tip} side="bottom">
-          <div className="flex h-10 items-center gap-3 rounded-full glass px-3.5">
+          <div className="flex h-10 items-center gap-2 rounded-full glass px-3.5">
+            <span className={cn("font-mono text-[10px] font-bold tracking-wider", ok ? "text-emerald-400" : "text-red-400")}>
+              {ok ? "COMFY" : apiMode === "probing" ? "..." : "OFF"}
+            </span>
             <span className={cn("h-2 w-2 rounded-full", dot)} />
             {mock && (
               <span className="flex items-center gap-1 rounded-full bg-[#D2FF00]/10 px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-[#D2FF00]">

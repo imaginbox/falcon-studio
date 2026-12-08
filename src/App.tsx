@@ -127,6 +127,7 @@ export default function App() {
         <SettingsModal
           settings={s.settings}
           apiMode={s.apiMode}
+          status={s.status}
           onApply={s.applySettings}
           onClose={() => setModal(null)}
           onOpenMapper={() => setModal("mapper")}

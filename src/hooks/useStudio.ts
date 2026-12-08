@@ -127,7 +127,9 @@ export function useStudio() {
     setSettings(s);
     saveSettings(s);
     api.configure({ apiUrl: s.apiUrl, forceMock: s.forceMock });
-    api.connect();
+    api.connect().then(() => {
+      if (api.isLive) api.setComfyUrl(s.comfyUrl).catch(() => {});
+    });
   }, []);
 
   /* ---------------- derived ---------------- */

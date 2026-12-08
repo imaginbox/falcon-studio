@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { DirectorSettings } from "./DirectorSettings";
 import { UpdatePanel } from "./UpdatePanel";
-import { Check, ChevronRight, FlaskConical, Loader2, Plug, Play, RefreshCw, Repeat, RotateCcw, Server, SkipForward, Settings2, Workflow, type LucideIcon } from "lucide-react";
+import { Check, ChevronRight, FlaskConical, Loader2, Plug, Play, RefreshCw, Repeat, RotateCcw, Server, SkipForward, Settings2, Wifi, Workflow, type LucideIcon } from "lucide-react";
 import { api, DEFAULT_API_URL } from "../services/apiService";
-import type { ApiMode, Settings } from "../types";
+import type { ApiMode, BackendStatus, Settings } from "../types";
 import { cn } from "../utils/cn";
 import { Modal } from "./ui/Modal";
 import { IconButton } from "./ui/IconButton";
@@ -13,6 +13,7 @@ import { Tip } from "./ui/Tip";
 interface Props {
   settings: Settings;
   apiMode: ApiMode;
+  status: BackendStatus;
   onApply: (s: Settings) => void;
   onClose: () => void;
   onOpenMapper: () => void;
@@ -45,17 +46,30 @@ function Row({ icon: Icon, label, children }: { icon: LucideIcon; label: string;
   );
 }
 
-export function SettingsModal({ settings, apiMode, onApply, onClose, onOpenMapper, toast }: Props) {
+export function SettingsModal({ settings, apiMode, status, onApply, onClose, onOpenMapper, toast }: Props) {
   const [tab, setTab] = useState<"studio" | "director" | "update">("studio");
   const noop = () => {};
   const [draft, setDraft] = useState<Settings>(settings);
   const [test, setTest] = useState<"idle" | "busy" | "ok" | "ko">("idle");
+  const [comfyTest, setComfyTest] = useState<"idle" | "busy" | "ok" | "ko">("idle");
   const patch = (p: Partial<Settings>) => setDraft((d) => ({ ...d, ...p }));
 
   const runTest = async () => {
     setTest("busy");
     setTest((await api.ping(draft.apiUrl)) ? "ok" : "ko");
   };
+
+  const runComfyTest = async () => {
+    setComfyTest("busy");
+    try {
+      const res = await api.getComfyStatus();
+      setComfyTest(res.connected ? "ok" : "ko");
+    } catch {
+      setComfyTest("ko");
+    }
+  };
+
+  const comfyOnline = apiMode === "live" && status.comfy;
 
   return (
     <Modal
@@ -136,6 +150,45 @@ export function SettingsModal({ settings, apiMode, onApply, onClose, onOpenMappe
           </div>
         </Row>
 
+        {draft.apiUrl.includes("8188") && (
+          <p className="px-1 text-[10px] leading-relaxed text-amber-400/90">
+            L'API locale doit être le backend Falcon (127.0.0.1:8000). L'adresse 8188 est celle de ComfyUI : indiquez-la dans le champ dédié ci-dessous.
+          </p>
+        )}
+
+        <Row icon={Wifi} label="ComfyUI · état de connexion">
+          <div className="flex flex-1 items-center justify-end gap-2">
+            <span
+              className={cn(
+                "h-2 w-2 shrink-0 rounded-full",
+                comfyOnline ? "bg-emerald-400 shadow-[0_0_10px_2px_rgba(52,211,153,0.5)]" : "bg-red-500 shadow-[0_0_10px_2px_rgba(239,68,68,0.4)]",
+              )}
+            />
+            <span className={cn("flex-1 truncate text-right text-[11px] font-semibold", comfyOnline ? "text-emerald-400" : "text-red-400")}>
+              {comfyOnline ? "Connecté" : apiMode === "live" ? "Hors ligne" : "Backend hors ligne"}
+            </span>
+            <IconButton label="Tester ComfyUI" size="sm" onClick={runComfyTest}>
+              {comfyTest === "busy" ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <Plug size={15} className={comfyTest === "ok" ? "text-emerald-400" : comfyTest === "ko" ? "text-red-400" : undefined} />
+              )}
+            </IconButton>
+          </div>
+        </Row>
+
+        <Row icon={Plug} label="URL ComfyUI (utilisée par le backend)">
+          <input
+            value={draft.comfyUrl}
+            onChange={(e) => {
+              patch({ comfyUrl: e.target.value });
+              setComfyTest("idle");
+            }}
+            spellCheck={false}
+            className="h-9 min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-3 font-mono text-xs text-zinc-200 outline-none focus:border-[#D2FF00]/50"
+          />
+        </Row>
+
         <Row icon={FlaskConical} label="Forcer le mode Preview (mock)">
           <Toggle on={draft.forceMock} onChange={(v) => patch({ forceMock: v })} />
         </Row>
@@ -158,7 +211,7 @@ export function SettingsModal({ settings, apiMode, onApply, onClose, onOpenMappe
           {apiMode.toUpperCase()}
         </span>
         <div className="flex items-center gap-1.5">
-          <IconButton label="Valeurs par défaut" size="sm" onClick={() => setDraft({ ...draft, apiUrl: DEFAULT_API_URL, forceMock: false })}>
+          <IconButton label="Valeurs par défaut" size="sm" onClick={() => setDraft({ ...draft, apiUrl: DEFAULT_API_URL, comfyUrl: "http://127.0.0.1:8188", forceMock: false })}>
             <RotateCcw size={15} />
           </IconButton>
           <Tip label="Appliquer" side="top">

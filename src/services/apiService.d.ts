@@ -45,6 +45,7 @@ export interface RunHandle {
 
 export interface ApiServiceType {
   mode: ApiMode;
+  readonly isLive: boolean;
   status: BackendStatus;
   on(event: "mode", fn: (m: ApiMode) => void): () => void;
   on(event: "status", fn: (s: BackendStatus) => void): () => void;
@@ -54,6 +55,8 @@ export interface ApiServiceType {
   connect(): Promise<void>;
   stop(): void;
   ping(url: string): Promise<boolean>;
+  getComfyStatus(): Promise<{ url: string; connected: boolean; mock?: boolean }>;
+  setComfyUrl(url: string): Promise<{ url: string; connected: boolean; mock?: boolean }>;
   listWorkflows(): Promise<WorkflowInfo[]>;
   listHistory(): Promise<Clip[]>;
   deleteClip(id: string): Promise<{ ok: boolean; deleted: number }>;

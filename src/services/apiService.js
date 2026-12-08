@@ -35,6 +35,7 @@ const SETTINGS_KEY = "falcon.settings.v1";
 
 const DEFAULT_SETTINGS = {
   apiUrl: DEFAULT_API_URL,
+  comfyUrl: "http://127.0.0.1:8188",
   forceMock: false,
   autoplay: true,
   loop: true,
@@ -261,6 +262,17 @@ class ApiService {
     } catch {
       return false;
     }
+  }
+
+  /** État ComfyUI côté backend (URL utilisée + connexion réelle). */
+  async getComfyStatus() {
+    if (!this.isLive) return { url: loadSettings().comfyUrl, connected: false, mock: true };
+    return this.request("/comfy/status", { timeout: 8000 });
+  }
+
+  async setComfyUrl(url) {
+    if (!this.isLive) return { url, connected: false, mock: true };
+    return this.request("/comfy/url", { method: "POST", json: { url }, timeout: 10000 });
   }
 
   /* ---------------- WebSocket ---------------- */

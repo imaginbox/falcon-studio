@@ -785,6 +785,25 @@ async def health() -> dict:
     return await status_payload()
 
 
+@_route("/comfy/status", ["GET"])
+async def comfy_status() -> dict:
+    """État de la connexion ComfyUI utilisée par ce backend."""
+    return {"url": comfy.base, "connected": await comfy.is_up()}
+
+
+@_route("/comfy/url", ["GET"])
+async def get_comfy_url() -> dict:
+    return {"url": comfy.base}
+
+
+@_route("/comfy/url", ["POST"])
+async def set_comfy_url(payload: dict = Body(...)) -> dict:
+    url = str(payload.get("url") or "").strip()
+    if not url.startswith(("http://", "https://")):
+        raise HTTPException(status_code=400, detail="URL ComfyUI invalide")
+    return {"url": comfy.set_base(url), "connected": await comfy.is_up()}
+
+
 @_route("/workflows", ["GET"])
 async def list_workflows(mode: str | None = None) -> list[dict]:
     return scan_workflows(mode if mode in vu.MODES else None)

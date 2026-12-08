@@ -54,6 +54,12 @@ class ComfyBridge:
         except Exception:  # pragma: no cover
             pass
 
+    def set_base(self, url: str) -> str:
+        """Change l'URL de ComfyUI à chaud (réglages de l'application)."""
+        self.base = (url or "").strip().rstrip("/") or DEFAULT_URL
+        self.ws_base = self.base.replace("https://", "wss://").replace("http://", "ws://")
+        return self.base
+
     # ------------------------------------------------------------------ #
     # État
     # ------------------------------------------------------------------ #

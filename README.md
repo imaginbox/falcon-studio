@@ -55,6 +55,12 @@ git push origin v1.0.0
 3. Le workflow GitHub Actions (`.github/workflows/release.yml`) construit l'installateur, crée la release et y joint `latest.yml`.
 4. Les applications installées détectent la nouvelle version, téléchargent l'installateur et proposent le redémarrage.
 
+## Connexion ComfyUI
+
+Dans **Paramètres → Studio**, une ligne **ComfyUI · état de connexion** affiche en direct **Connecté** ou **Hors ligne**, avec un bouton de test. Le champ **URL ComfyUI** (par défaut `http://127.0.0.1:8188`) est transmis au backend, qui s'y connecte.
+
+L'**API locale** est l'URL du backend Falcon (`http://127.0.0.1:8000`) : ne mettez pas l'URL de ComfyUI dans ce champ, sinon l'application passera en mode aperçu.
+
 ## Mises à jour
 
 L'application vérifie GitHub au démarrage. Une bannière dans l'application affiche la progression du téléchargement, puis un bouton **Redémarrer** apparaît quand la mise à jour est prête. Le téléchargement est incrémental grâce au fichier `.blockmap` publié avec chaque release : seules les parties modifiées sont récupérées. L'installation se fait silencieusement au redémarrage, sans assistant ni réinstallation manuelle, et sans toucher à `%APPDATA%\Falcon Studio`.

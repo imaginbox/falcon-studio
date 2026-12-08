@@ -132,6 +132,7 @@ export interface BackendStatus {
 
 export interface Settings {
   apiUrl: string;
+  comfyUrl: string;
   forceMock: boolean;
   autoplay: boolean;
   loop: boolean;
