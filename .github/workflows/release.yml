@@ -45,5 +45,6 @@ jobs:
             release/*.exe
             release/latest.yml
           generate_release_notes: true
+          overwrite_files: true
           draft: false
           prerelease: false

@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "clsx": "2.1.1",
+    "electron-updater": "^6.6.2",
     "lucide-react": "^1.88.0",
     "react": "19.2.6",
     "react-dom": "19.2.6",
@@ -31,7 +32,6 @@
     "concurrently": "^9.2.1",
     "electron": "^37.0.0",
     "electron-builder": "^25.1.8",
-    "electron-updater": "^6.6.2",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
     "vite": "7.3.7",

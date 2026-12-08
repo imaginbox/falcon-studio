@@ -8,7 +8,7 @@ L'interface React/Vite est empaquetée dans l'application ; le backend Python es
 
 1. Téléchargez `Falcon Studio Setup x.y.z.exe` depuis l'onglet **Releases**.
 2. Lancez l'installateur (installation par utilisateur, raccourcis Bureau et menu Démarrer).
-3. Au premier lancement, l'application prépare son environnement Python dans `%APPDATA%\falcon-studio\backend` (cela peut prendre une à deux minutes).
+3. Au premier lancement, l'application prépare son environnement Python dans `%APPDATA%\Falcon Studio\backend` (cela peut prendre une à deux minutes).
 
 > Le moteur ComfyUI et FFmpeg restent des composants externes : installez-les séparément pour les rendus réels. Sans eux, l'application fonctionne en **mode aperçu** avec des données simulées.
 
@@ -17,7 +17,7 @@ L'interface React/Vite est empaquetée dans l'application ; le backend Python es
 Toutes les données modifiables (workflows importés, historique, vidéos générées, environnement Python) sont stockées dans :
 
 ```
-%APPDATA%\falcon-studio\backend
+%APPDATA%\Falcon Studio\backend
 ```
 
 La mise à jour de l'application ne supprime pas ce dossier.

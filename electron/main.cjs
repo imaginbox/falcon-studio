@@ -26,6 +26,7 @@ const VENV_PYTHON =
     ? path.join(VENV_DIR, "Scripts", "python.exe")
     : path.join(VENV_DIR, "bin", "python");
 const READY_FILE = path.join(USER_BACKEND, ".deps-ready");
+const LOG_FILE = path.join(app.getPath("userData"), "falcon-desktop.log");
 
 let splash = null;
 let mainWindow = null;
@@ -34,8 +35,18 @@ let apiUrl = null;
 let backendReady = false;
 
 function log(...args) {
+  const line = `[${new Date().toISOString()}] ${args.map((a) => (typeof a === "string" ? a : String(a))).join(" ")}\n`;
+  try {
+    fs.mkdirSync(path.dirname(LOG_FILE), { recursive: true });
+    fs.appendFileSync(LOG_FILE, line);
+  } catch {
+    /* journal indisponible */
+  }
   console.log("[Falcon Studio]", ...args);
 }
+
+process.on("uncaughtException", (error) => log("EXCEPTION:", error?.stack || error?.message));
+process.on("unhandledRejection", (error) => log("REJECTION:", error?.stack || String(error)));
 
 function setStatus(text) {
   log(text);
@@ -384,6 +395,7 @@ ipcMain.handle("app:open-external", async (_event, target) => {
 /* ------------------------------------------------------------------ */
 
 app.whenReady().then(async () => {
+  log("demarrage de l'application", app.getVersion());
   createSplash();
   buildMenu();
 
