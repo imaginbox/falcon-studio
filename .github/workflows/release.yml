@@ -43,6 +43,7 @@ jobs:
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           files: |
             release/*.exe
+            release/*.blockmap
             release/latest.yml
           generate_release_notes: true
           overwrite_files: true
