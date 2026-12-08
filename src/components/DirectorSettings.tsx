@@ -120,6 +120,9 @@ export function DirectorSettings({ toast }: Props) {
 
   return (
     <div className="thin-scroll space-y-3 overflow-y-auto p-4">
+      <div className="rounded-2xl border border-[#D2FF00]/25 bg-[#D2FF00]/[0.06] p-3 text-[11px] leading-relaxed text-zinc-300">
+        Pour un scénario vraiment créatif, connectez un LLM performant : <span className="font-semibold text-[#D2FF00]">DeepSeek</span>, <span className="font-semibold text-[#D2FF00]">Groq</span>, <span className="font-semibold text-[#D2FF00]">OpenRouter</span> ou <span className="font-semibold text-[#D2FF00]">Gemini</span> avec une clé API. Sans modèle joignable, Falcon utilise un générateur local de secours (beaucoup plus simple).
+      </div>
       {/* Presets */}
       <div className="flex flex-wrap gap-1.5">
         {DIRECTOR_PRESETS.map((d) => {

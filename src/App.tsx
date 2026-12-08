@@ -20,6 +20,7 @@ export default function App() {
   const [immersive, setImmersive] = useState(false);
   const [timelineOpen, setTimelineOpen] = useState(true);
   const [modal, setModal] = useState<"mapper" | "settings" | "media" | "scenario" | null>(null);
+  const [settingsTab, setSettingsTab] = useState<"studio" | "director" | "update">("studio");
 
   // measure the floating bottom stack (timeline + dock) so the stage can fit above it
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -132,6 +133,7 @@ export default function App() {
           settings={s.settings}
           apiMode={s.apiMode}
           status={s.status}
+          initialTab={settingsTab}
           onApply={s.applySettings}
           onClose={() => setModal(null)}
           onOpenMapper={() => setModal("mapper")}
@@ -153,6 +155,10 @@ export default function App() {
         <ScenarioStudio
           onClose={() => setModal(null)}
           onApply={s.applyScenario}
+          onOpenDirector={() => {
+            setSettingsTab("director");
+            setModal("settings");
+          }}
           toast={s.toast}
         />
       )}

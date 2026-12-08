@@ -23,6 +23,7 @@ import { Modal } from "./ui/Modal";
 interface Props {
   onClose: () => void;
   onApply: (scenes: StoryboardClip[], idea: string) => void;
+  onOpenDirector: () => void;
   toast: (kind: "ok" | "error" | "info", message: string) => void;
 }
 
@@ -59,7 +60,7 @@ function Field({ label, value, onChange, placeholder, mono }: { label: string; v
   );
 }
 
-export function ScenarioStudio({ onClose, onApply, toast }: Props) {
+export function ScenarioStudio({ onClose, onApply, onOpenDirector, toast }: Props) {
   const [idea, setIdea] = useState("");
   const [styleHint, setStyleHint] = useState("");
   const [count, setCount] = useState(3);
@@ -70,6 +71,7 @@ export function ScenarioStudio({ onClose, onApply, toast }: Props) {
   const [saved, setSaved] = useState<Scenario[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [preview, setPreview] = useState<number | null>(null);
+  const [source, setSource] = useState<"llm" | "fallback" | null>(null);
 
   useEffect(() => {
     try {
@@ -107,6 +109,7 @@ export function ScenarioStudio({ onClose, onApply, toast }: Props) {
       });
       const clean = res.clips.map((c, i) => ({ ...c, index: i + 1, duration: 5 }));
       setScenes(clean);
+      setSource(res.source);
       setTitle(res.title || idea.trim().slice(0, 48));
       setLogline(res.logline || "");
       setCurrentId(null);
@@ -141,6 +144,7 @@ export function ScenarioStudio({ onClose, onApply, toast }: Props) {
     setLogline(s.logline);
     setIdea(s.idea);
     setScenes(s.scenes.map((c, i) => ({ ...c, index: i + 1, duration: 5 })));
+    setSource(null);
     toast("info", `Scénario « ${s.title} » chargé`);
   };
 
@@ -258,6 +262,24 @@ export function ScenarioStudio({ onClose, onApply, toast }: Props) {
             <Trash2 size={15} />
           </IconButton>
         </div>
+
+        {source === "fallback" && (
+          <div className="flex flex-wrap items-center gap-3 border-b border-amber-400/20 bg-amber-400/[0.07] px-4 py-2.5">
+            <span className="text-[11px] leading-relaxed text-amber-200/90">
+              <strong>Mode secours local</strong> : aucun LLM joignable. Les scènes sont inventées par le générateur intégré, moins créatif qu'un vrai modèle.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenDirector();
+              }}
+              className="ml-auto shrink-0 rounded-lg bg-amber-400/20 px-3 py-1.5 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/30"
+            >
+              Configurer un modèle performant
+            </button>
+          </div>
+        )}
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-4 lg:flex-row">
           {/* Colonne idée */}

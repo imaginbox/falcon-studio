@@ -14,6 +14,7 @@ interface Props {
   settings: Settings;
   apiMode: ApiMode;
   status: BackendStatus;
+  initialTab?: "studio" | "director" | "update";
   onApply: (s: Settings) => void;
   onClose: () => void;
   onOpenMapper: () => void;
@@ -46,8 +47,8 @@ function Row({ icon: Icon, label, children }: { icon: LucideIcon; label: string;
   );
 }
 
-export function SettingsModal({ settings, apiMode, status, onApply, onClose, onOpenMapper, toast }: Props) {
-  const [tab, setTab] = useState<"studio" | "director" | "update">("studio");
+export function SettingsModal({ settings, apiMode, status, initialTab = "studio", onApply, onClose, onOpenMapper, toast }: Props) {
+  const [tab, setTab] = useState<"studio" | "director" | "update">(initialTab);
   const noop = () => {};
   const [draft, setDraft] = useState<Settings>(settings);
   const [test, setTest] = useState<"idle" | "busy" | "ok" | "ko">("idle");

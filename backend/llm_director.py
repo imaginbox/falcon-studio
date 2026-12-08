@@ -94,7 +94,7 @@ def _chat_url(cfg: dict) -> str:
     return f"{base}/chat/completions"
 
 
-async def _chat(cfg: dict, messages: list[dict], temperature: float = 0.85, max_tokens: int = 1200) -> str:
+async def _chat(cfg: dict, messages: list[dict], temperature: float = 0.95, max_tokens: int = 4000) -> str:
     url = _chat_url(cfg)
     headers = {"Content-Type": "application/json"}
     key = str(cfg.get("api_key") or "").strip()
@@ -209,10 +209,17 @@ async def expand(idea: str, num_segments: int, mode: str, style_hint: str, cfg: 
             "model": str(cfg.get("model") or ""),
         }
     except Exception:  # noqa: BLE001 — le studio doit rester utilisable sans LLM
+        fallback = fallback_expand(idea, num_segments, mode)
+        clips = _validate(fallback["clips"], num_segments)
+        # Le générateur local fournit déjà narration/voix/musique : on les garde.
+        for i, scene in enumerate(clips):
+            for key in SCENE_FIELDS:
+                if not scene.get(key) and i < len(fallback["clips"]):
+                    scene[key] = fallback["clips"][i].get(key, "")
         return {
-            "clips": _validate(fallback_expand(idea, num_segments, mode)["clips"], num_segments),
-            "title": idea[:48],
-            "logline": "",
+            "clips": clips,
+            "title": fallback.get("title", idea[:48]),
+            "logline": fallback.get("logline", ""),
             "source": "fallback",
         }
 
@@ -235,6 +242,74 @@ LIGHTS = [
     ("desert|dune|sand", "harsh low sun, long shadows, heat haze"),
 ]
 
+# Thèmes repérés dans l'idée → images et formulations anglaises pour le prompt.
+THEMES = [
+    (r"rêv|sonne|sommeil|lucide|dream", "the fragile border between dreams and waking life", "les rêves"),
+    (r"conscience|esprit|cerveau|pensée|mind", "the nature of consciousness", "la conscience"),
+    (r"onde|son|fréquence|audio|vibration|sound", "sound waves made visible", "les ondes sonores"),
+    (r"prof|faculté|université|labo|recherche|science|expérience", "an obsessive scientific investigation", "la recherche"),
+    (r"forêt|nature|montagne|rivière|arbre", "a forgotten natural world", "la nature"),
+    (r"ville|cité|métro|urbain|rue|street", "a city breathing at night", "la ville"),
+    (r"mer|océan|vague|plage|côte", "the restless sea", "la mer"),
+]
+MOTIFS = [
+    (r"rêv|sonne|sommeil|lucide", "translucent dream fragments, half-formed images drifting in slow motion"),
+    (r"onde|son|fréquence|audio|vibration", "rippling sound waves in the air, resonant light bands, vibrating dust"),
+    (r"conscience|esprit|cerveau|pensée", "glowing neural filaments, shifting inner-space geometry"),
+    (r"prof|faculté|labo|recherche|science|expérience", "chalk equations, glass instruments, faint diagrams floating in the air"),
+    (r"forêt|arbre|nature|montagne", "mist between trunks, organic textures, dappled light"),
+    (r"ville|cité|métro|urbain|rue", "wet pavement, layered neon signage, silhouettes in motion"),
+    (r"mer|océan|vague|plage", "spray and reflections, a shifting horizon, salt in the light"),
+]
+DEFAULT_THEME = ("an unexplained phenomenon", "cette énigme")
+DEFAULT_MOTIF = "subtle light anomalies, floating dust, layered shadows"
+
+# Beats narratifs : chaque scène raconte quelque chose de différent.
+BEATS = [
+    {
+        "action": "A quiet world is revealed, one small detail catches the eye",
+        "visual": "wide atmospheric framing, environmental storytelling, slow reveal",
+        "narration": "Tout commence par un détail que personne n'avait remarqué.",
+        "music": "nappe ambient discrète, piano espacé",
+        "sfx": "vent faible, respiration calme",
+        "voice": "voix off masculine, calme",
+    },
+    {
+        "action": "An unexpected signal appears and the subject leans closer",
+        "visual": "close tactile details, a faint movement in the background",
+        "narration": "Puis quelque chose répond, sans bruit.",
+        "dialogue": "Tu entends ça ?",
+        "music": "synthétiseur qui monte doucement",
+        "sfx": "bourdonnement, cliquetis métallique",
+        "voice": "voix off féminine, curieuse",
+    },
+    {
+        "action": "The pattern breaks, the familiar turns strange",
+        "visual": "distorted reflections, shifting scale, unsettling symmetry",
+        "narration": "Les règles du monde commencent à changer.",
+        "music": "rythme irrégulier, cordes tendues",
+        "sfx": "grincement, distorsion",
+        "voice": "voix off grave, mystérieuse",
+    },
+    {
+        "action": "The subject crosses a threshold and reality folds",
+        "visual": "match-cut transition, bloom, particles, impossible geometry",
+        "narration": "Il ne s'agit plus d'observer. Il faut entrer.",
+        "dialogue": "Je ne suis plus sûr de ce que je vois.",
+        "music": "montée émotionnelle, percussions",
+        "sfx": "souffle, battement de cœur",
+        "voice": "voix off masculine, tendue",
+    },
+    {
+        "action": "Silence returns, but nothing is quite the same",
+        "visual": "intimate closer framing, warm light, quiet aftermath",
+        "narration": "Et le monde garde une trace de ce passage.",
+        "music": "retour au piano, note finale suspendue",
+        "sfx": "silence, léger souffle",
+        "voice": "voix off féminine, apaisée",
+    },
+]
+
 
 def _lighting(idea: str) -> str:
     for pattern, light in LIGHTS:
@@ -243,32 +318,62 @@ def _lighting(idea: str) -> str:
     return "warm golden-hour key light, gentle falloff"
 
 
+def _theme(idea: str) -> tuple[str, str]:
+    for pattern, english, french in THEMES:
+        if re.search(pattern, idea, re.I):
+            return english, french
+    return DEFAULT_THEME
+
+
+def _motif(idea: str) -> str:
+    for pattern, motif in MOTIFS:
+        if re.search(pattern, idea, re.I):
+            return motif
+    return DEFAULT_MOTIF
+
+
 def fallback_expand(idea: str, num_segments: int, mode: str) -> dict:
-    idea = idea.strip().rstrip(".")
+    """Générateur local créatif : découpe l'idée en beats narratifs distincts."""
+    idea = idea.strip().rstrip(".!?")
+    theme_en, theme_fr = _theme(idea)
+    motif = _motif(idea)
     light = _lighting(idea)
-    subject = idea[:240] or "a lone figure in a vast landscape"
+
+    if num_segments == 1:
+        beat_ids = [0]
+    else:
+        beat_ids = [round(i * (len(BEATS) - 1) / (num_segments - 1)) for i in range(num_segments)]
+
     clips = []
-    for i in range(num_segments):
-        cam = CAMERAS[i % len(CAMERAS)]
-        if num_segments == 1:
-            prompt = f"{subject}. Camera: {cam}. {light.capitalize()}, rich filmic texture, shallow depth of field, cinematic color grade."
-        elif i == 0:
-            prompt = f"Establishing shot — {subject}. Camera: {cam}. {light.capitalize()}, wide atmospheric framing, cinematic color grade."
-        elif i == num_segments - 1:
-            prompt = f"Continuation of the same scene: {subject}. Camera: {cam}. Same palette and lighting, intimate closer framing, emotional resolution."
-        else:
-            prompt = f"The scene develops: {subject}. Camera: {cam}. Identical palette and lighting for continuity, rising tension, detailed textures."
+    for position, beat_id in enumerate(beat_ids):
+        beat = BEATS[beat_id]
+        cam = CAMERAS[position % len(CAMERAS)]
+        prompt = (
+            f"{beat['action']}, centred on {theme_en}. "
+            f"{beat['visual']}. {motif.capitalize()}. "
+            f"Camera: {cam}. {light.capitalize()}, rich filmic texture, "
+            f"shallow depth of field, cinematic colour grade."
+        )
+        narration = beat["narration"]
+        if position == 0:
+            narration = f"Tout commence avec {theme_fr}. {narration}"
         clips.append(
             {
-                "index": i + 1,
+                "index": position + 1,
                 "prompt": prompt,
                 "camera": cam,
-                "narration": "",
-                "dialogue": "",
-                "voice": "",
-                "music": "",
-                "sfx": "",
+                "narration": narration,
+                "dialogue": beat.get("dialogue", ""),
+                "voice": beat["voice"],
+                "music": beat["music"],
+                "sfx": beat["sfx"],
                 "duration": 5,
             }
         )
-    return {"clips": clips, "source": "fallback"}
+
+    return {
+        "clips": clips,
+        "title": f"{theme_fr.capitalize()} : variations",
+        "logline": f"En {num_segments} scènes de 5 secondes, un voyage à travers {theme_fr}, du premier signe à la révélation finale.",
+        "source": "fallback",
+    }

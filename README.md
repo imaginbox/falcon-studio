@@ -60,7 +60,7 @@ git push origin v1.0.0
 Le bouton **🎬 Scénario** de la barre supérieure (ou l'icône clapper dans le champ de prompt) ouvre un éditeur dédié :
 
 1. Décrivez une **idée de départ**, un style et un nombre de scènes (1 à 5).
-2. L'agent LLM configuré dans **AI Director** la décortique en scènes de **5 secondes**, avec titre, logline, prompt vidéo, caméra, narration, dialogue, voix, musique et bruitages. Sans LLM joignable, un scénario de secours cohérent est produit.
+2. L'agent LLM configuré dans **AI Director** la décortique en scènes de **5 secondes**, avec titre, logline, prompt vidéo, caméra, narration, dialogue, voix, musique et bruitages. S'il est injoignable (pas de clé API ou pas de serveur local), un **générateur local de secours** invente des beats narratifs distincts (ouverture, découverte, bascule, résolution) avec caméras, lumières et ambiances sonores variées — mais il reste moins créatif qu'un vrai modèle. Un bandeau dans l'éditeur ouvre directement la configuration du modèle (DeepSeek, Groq, OpenRouter, Gemini…).
 3. **Modifiez** librement chaque champ, réordonnez, dupliquez ou supprimez des scènes.
 4. **Écoutez** la narration/dialogue via la synthèse vocale du navigateur.
 5. **Enregistrez** le scénario dans l'application (liste avec titre/date) et rechargez-le plus tard.
