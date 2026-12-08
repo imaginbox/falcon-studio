@@ -34,7 +34,7 @@ nsis:
   shortcutName: Falcon Studio
   installerLanguages:
     - fr
-  artifactName: "Falcon Studio Setup ${version}.${ext}"
+  artifactName: "Falcon-Studio-Setup-${version}.${ext}"
 
 publish:
   provider: github
