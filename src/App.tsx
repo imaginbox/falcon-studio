@@ -6,6 +6,7 @@ import { HistoryRail } from "./components/HistoryRail";
 import { ClipTimeline } from "./components/ClipTimeline";
 import { FloatingDock } from "./components/FloatingDock";
 import { WorkflowMapper } from "./components/mapper/WorkflowMapper";
+import { MediaManager } from "./components/MediaManager";
 import { SettingsModal } from "./components/SettingsModal";
 import { Toasts } from "./components/Toasts";
 import { cn } from "./utils/cn";
@@ -16,7 +17,7 @@ export default function App() {
   const s = useStudio();
   const [immersive, setImmersive] = useState(false);
   const [timelineOpen, setTimelineOpen] = useState(true);
-  const [modal, setModal] = useState<"mapper" | "settings" | null>(null);
+  const [modal, setModal] = useState<"mapper" | "settings" | "media" | null>(null);
 
   // measure the floating bottom stack (timeline + dock) so the stage can fit above it
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -61,6 +62,11 @@ export default function App() {
         hidden={immersive}
         onOpenMapper={() => setModal("mapper")}
         onOpenSettings={() => setModal("settings")}
+        onOpenMedia={() => setModal("media")}
+        onNewVideo={() => {
+          s.newVideo();
+          setModal(null);
+        }}
       />
 
       <HistoryRail clips={s.clips} activeId={s.activeId} job={s.job} onSelect={s.selectClip} hidden={immersive} />
@@ -123,6 +129,17 @@ export default function App() {
           onClose={() => setModal(null)}
           onOpenMapper={() => setModal("mapper")}
           toast={s.toast}
+        />
+      )}
+      {modal === "media" && (
+        <MediaManager
+          clips={s.clips}
+          activeId={s.activeId}
+          onClose={() => setModal(null)}
+          onSelect={s.selectClip}
+          onNew={s.newVideo}
+          onDelete={s.deleteClips}
+          onClearAll={s.clearLibrary}
         />
       )}
     </div>

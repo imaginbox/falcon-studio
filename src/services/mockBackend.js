@@ -341,6 +341,19 @@ export const mockBackend = {
     return history.map((c) => ({ ...c })).sort((a, b) => b.createdAt - a.createdAt);
   },
 
+  async deleteClip(id) {
+    await delay(120);
+    history = history.filter((c) => c.id !== id);
+    return { ok: true, deleted: 1 };
+  },
+
+  async clearHistory() {
+    await delay(150);
+    const count = history.length;
+    history = [];
+    return { ok: true, deleted: count };
+  },
+
   async getWorkflowGraph(id) {
     await delay(80);
     const w = workflows.find((x) => x.id === id);

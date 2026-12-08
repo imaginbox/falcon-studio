@@ -1069,6 +1069,25 @@ async def history() -> list[dict]:
     return vu.load_history()
 
 
+@_route("/history/{clip_id}", ["DELETE"])
+async def delete_history(clip_id: str) -> dict:
+    """Supprime un rendu (fichier + entrée d'historique)."""
+    removed = vu.delete_history_entries([clip_id])
+    if not removed:
+        raise HTTPException(status_code=404, detail="Vidéo introuvable")
+    await hub.send({"type": "clip_deleted", "data": {"id": clip_id}})
+    return {"ok": True, "deleted": removed}
+
+
+@_route("/history", ["DELETE"])
+async def clear_history() -> dict:
+    """Vide la bibliothèque de vidéos."""
+    ids = [str(i.get("id")) for i in vu.load_history() if i.get("id")]
+    removed = vu.delete_history_entries(ids)
+    await hub.send({"type": "clip_deleted", "data": {"ids": ids}})
+    return {"ok": True, "deleted": removed}
+
+
 # --------------------------------------------------------------------------- #
 # WebSocket
 # --------------------------------------------------------------------------- #

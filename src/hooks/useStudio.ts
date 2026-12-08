@@ -404,6 +404,56 @@ export function useStudio() {
     toast("info", "Prompt + seed chargés");
   }, [toast]);
 
+  /** Repart d'une fiche vierge : c'est le point d'entrée « Nouvelle vidéo ». */
+  const newVideo = useCallback(() => {
+    if (job) return;
+    [startFrame, endFrame, sourceVideo, ...refs].forEach((a) => a && revokeAsset(a));
+    setModeState("t2v");
+    setPrompt("");
+    setStoryboard(null);
+    setSeed(randomSeed());
+    setSeedLocked(false);
+    setStartFrameState(null);
+    setEndFrameState(null);
+    setRefs([]);
+    setSourceVideoState(null);
+    setActiveId(null);
+    setFocusNonce((n) => n + 1);
+    toast("info", "Nouvelle vidéo prête — décris ta scène");
+  }, [job, startFrame, endFrame, sourceVideo, refs, toast]);
+
+  const deleteClips = useCallback(
+    async (ids: string[]) => {
+      if (!ids.length) return;
+      const gone: string[] = [];
+      for (const id of ids) {
+        try {
+          await api.deleteClip(id);
+          gone.push(id);
+        } catch (e) {
+          toast("error", `Suppression impossible : ${(e as Error).message.slice(0, 80)}`);
+        }
+      }
+      if (!gone.length) return;
+      const set = new Set(gone);
+      setClips((prev) => prev.filter((c) => !set.has(c.id)));
+      setActiveId((prev) => (prev && set.has(prev) ? null : prev));
+      toast("ok", `${gone.length} vidéo${gone.length > 1 ? "s" : ""} supprimée${gone.length > 1 ? "s" : ""}`);
+    },
+    [toast],
+  );
+
+  const clearLibrary = useCallback(async () => {
+    try {
+      await api.clearHistory();
+      setClips([]);
+      setActiveId(null);
+      toast("ok", "Bibliothèque vidéo vidée");
+    } catch (e) {
+      toast("error", (e as Error).message.slice(0, 100));
+    }
+  }, [toast]);
+
   return {
     settings,
     applySettings,
@@ -426,6 +476,9 @@ export function useStudio() {
     stitch,
     extendScene,
     reuse,
+    newVideo,
+    deleteClips,
+    clearLibrary,
     toasts,
     toast,
     invalid,

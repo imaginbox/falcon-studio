@@ -352,6 +352,49 @@ def history_index() -> dict[str, dict]:
     return {str(i.get("id")): i for i in load_history()}
 
 
+def _inside_outputs(path: Path) -> bool:
+    """Évite de supprimer un fichier situé hors du dossier des sorties."""
+    try:
+        return path.resolve().is_relative_to(OUTPUTS.resolve())
+    except (OSError, ValueError):
+        return False
+
+
+def delete_history_entries(ids: list[str]) -> int:
+    """Retire des rendus de l'historique et supprime leurs fichiers associés.
+
+    Ne touche que les fichiers situés dans outputs/. Les entrées introuvables
+    sont ignorées. Renvoie le nombre d'entrées réellement supprimées.
+    """
+    wanted = {str(i) for i in ids if str(i)}
+    if not wanted:
+        return 0
+
+    items = load_history()
+    doomed = [i for i in items if str(i.get("id")) in wanted]
+    if not doomed:
+        return 0
+
+    for entry in doomed:
+        clip_id = str(entry.get("id"))
+        for url in (entry.get("url"), entry.get("source_url")):
+            path = resolve_media(url)
+            if path and _inside_outputs(path) and path.is_file():
+                try:
+                    path.unlink()
+                except OSError:
+                    pass
+        for folder in (THUMBS, SOURCES):
+            for path in folder.glob(f"{clip_id}*"):
+                try:
+                    path.unlink()
+                except OSError:
+                    pass
+
+    save_history([i for i in items if str(i.get("id")) not in wanted])
+    return len(doomed)
+
+
 def resolve_media(url: str | None) -> Path | None:
     """Convertit une URL '/media/xxx.mp4' (ou un chemin absolu) en chemin local."""
     if not url:

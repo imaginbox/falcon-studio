@@ -56,6 +56,8 @@ export interface ApiServiceType {
   ping(url: string): Promise<boolean>;
   listWorkflows(): Promise<WorkflowInfo[]>;
   listHistory(): Promise<Clip[]>;
+  deleteClip(id: string): Promise<{ ok: boolean; deleted: number }>;
+  clearHistory(): Promise<{ ok: boolean; deleted: number }>;
   getWorkflowGraph(id: string): Promise<unknown>;
   analyzeWorkflow(id: string): Promise<WorkflowAnalysis>;
   saveMapping(id: string, mapping: WorkflowMapping): Promise<{ saved: boolean; file: string }>;

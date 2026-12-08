@@ -419,6 +419,16 @@ class ApiService {
       .sort((a, b) => b.createdAt - a.createdAt);
   }
 
+  async deleteClip(id) {
+    if (!this.isLive) return mockBackend.deleteClip(id);
+    return this.request(`/history/${encodeURIComponent(id)}`, { method: "DELETE", timeout: 15000 });
+  }
+
+  async clearHistory() {
+    if (!this.isLive) return mockBackend.clearHistory();
+    return this.request("/history", { method: "DELETE", timeout: 30000 });
+  }
+
   async getWorkflowGraph(id) {
     if (!this.isLive) return mockBackend.getWorkflowGraph(id);
     return this.request(`/workflows/${encodeURIComponent(id)}`);

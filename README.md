@@ -22,6 +22,11 @@ Toutes les données modifiables (workflows importés, historique, vidéos géné
 
 La mise à jour de l'application ne supprime pas ce dossier.
 
+## Gestion des vidéos
+
+Le bouton **+** de la barre supérieure prépare une **nouvelle vidéo** (fiche vierge, focus sur le prompt).
+Le bouton **Film** ouvre le **gestionnaire de vidéos** : recherche par prompt/identifiant, filtres par mode, tri, sélection multiple, lecture, téléchargement, suppression d'une vidéo ou vidage complet de la bibliothèque. Les suppressions retirent aussi les fichiers générés côté backend.
+
 ## Développement
 
 ```bash
