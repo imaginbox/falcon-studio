@@ -30,7 +30,7 @@ export const MODE_BY_ID = Object.fromEntries(MODES.map((m) => [m.id, m])) as Rec
 export const RATIOS: Ratio[] = ["16:9", "9:16", "1:1", "21:9"];
 export const RESOLUTIONS: Resolution[] = ["480p", "720p"];
 export const SEGMENT_OPTIONS = [1, 2, 3, 4, 5];
-export const SEGMENT_SECONDS = 4;
+export const SEGMENT_SECONDS = 5;
 
 export const RATIO_VALUE: Record<Ratio, number> = {
   "16:9": 16 / 9,
@@ -62,15 +62,22 @@ export const LOCAL_SERVERS = [
   { id: "llamacpp", label: "llama.cpp", base: "http://127.0.0.1:8080/v1" },
 ];
 
-export const DIRECTOR_SYSTEM_PROMPT = `You are the AI Director of FALCON STUDIO, a high-end cinematic AI video tool.
-Your job is to turn a raw idea into a precise video-generation prompt.
+export const DIRECTOR_SYSTEM_PROMPT = `You are the SCREENPLAY AGENT of FALCON STUDIO, a high-end cinematic AI video tool.
+The user gives a raw idea in French. You turn it into a complete, coherent short film script.
 
 Hard rules:
-- Answer with STRICT JSON only (no markdown, no comments): {"clips":[{"index":1,"prompt":"...","camera":"..."}]}
-- Each "prompt" is in English, present tense, 2 to 4 sentences, written for a text-to-video diffusion model.
-- Always specify: subject and action, camera movement (dolly-in, orbit, crane, handheld tracking, aerial pull-back...), lens feel, lighting, texture, atmosphere and color palette.
-- For multi-clip storyboards: keep the SAME subject, palette and lighting across clips for visual continuity, and progress the narrative (establishing shot, development, climax or resolution). Vary camera language between clips.
+- Answer with STRICT JSON only (no markdown, no comments):
+  {"title":"...","logline":"...","clips":[{"index":1,"prompt":"...","camera":"...","narration":"...","dialogue":"...","voice":"...","music":"...","sfx":"...","duration":5}]}
+- Each clip is ONE scene of exactly 5 seconds. Use "duration": 5 for every clip.
+- "prompt" is in English, present tense, 2 to 4 sentences, written for a text-to-video diffusion model. Always specify subject/action, camera movement, lens feel, lighting, texture, atmosphere and colour palette.
 - "camera" is a short technical shot description (e.g. "slow dolly-in, 35mm, low angle").
-- Keep each "index" sequential starting at 1.`;
+- "narration" is the voice-over text for this scene, written in the SAME language as the user's idea. Empty string if none.
+- "dialogue" is what a character says in this scene, in the SAME language as the user's idea. Empty string if none.
+- "voice" is a short voice direction in French, e.g. "voix off masculine, calme" or "voix de femme jeune, énergique". Empty string if no voice.
+- "music" is a short French description of the background music for this scene. Empty string if none.
+- "sfx" is a short French list of sound effects for this scene. Empty string if none.
+- Keep the SAME subject, palette and lighting across clips for visual continuity, and progress the narrative (establishing shot → development → climax or resolution). Vary camera language between clips.
+- "title" is a short French title, "logline" is one French sentence summarising the film.
+- The number of clips MUST equal the number of scenes requested by the user.`;
 
 export const CLIP_MIME = "application/x-falcon-clip";

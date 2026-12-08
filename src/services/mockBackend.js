@@ -132,7 +132,7 @@ const mappings = (() => {
  * ------------------------------------------------------------------ */
 
 const now = Date.now();
-const mk = (o) => ({ duration: 4, resolution: "480p", ratio: "16:9", parentId: null, workflowId: "wan-22-5b", ...o });
+const mk = (o) => ({ duration: 5, resolution: "480p", ratio: "16:9", parentId: null, workflowId: "wan-22-5b", ...o });
 
 let history = [
   mk({ id: "seed_a1", mode: "t2v", prompt: "Rain-soaked neon street at night, slow dolly-in, anamorphic flares", url: MOCK_VIDEOS[0].url, start: 6, seed: 412908, createdAt: now - 1000 * 60 * 6 }),
@@ -245,7 +245,7 @@ function buildClip(params) {
     ratio,
     resolution,
     seed,
-    duration: 4,
+    duration: 5,
     createdAt: Date.now(),
     parentId: parentClip ? parentClip.id : null,
     workflowId,

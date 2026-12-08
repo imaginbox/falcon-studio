@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { Clock, Loader2, Sparkles } from "lucide-react";
+import { Clapperboard, Clock, Loader2, Sparkles } from "lucide-react";
 import type { Clip, Composer, JobState, WorkflowInfo } from "../types";
 import { MODES, SEGMENT_SECONDS } from "../constants";
 import { cn } from "../utils/cn";
@@ -21,6 +21,7 @@ interface FloatingDockProps {
   onGenerate: () => void;
   onCancel: () => void;
   onOpenMapper: () => void;
+  onOpenScenario: () => void;
 }
 
 const PLACEHOLDERS: Record<string, string> = {
@@ -31,7 +32,7 @@ const PLACEHOLDERS: Record<string, string> = {
   extend: "Que se passe-t-il ensuite ?",
 };
 
-export function FloatingDock({ composer: c, workflows, activeClip, clipLookup, job, invalid, focusNonce, directorBusy, hasStoryboard, onDirector, onGenerate, onCancel, onOpenMapper }: FloatingDockProps) {
+export function FloatingDock({ composer: c, workflows, activeClip, clipLookup, job, invalid, focusNonce, directorBusy, hasStoryboard, onDirector, onGenerate, onCancel, onOpenMapper, onOpenScenario }: FloatingDockProps) {
   const area = useRef<HTMLTextAreaElement>(null);
 
   // auto-extensible prompt
@@ -113,6 +114,17 @@ export function FloatingDock({ composer: c, workflows, activeClip, clipLookup, j
               invalid.prompt && "animate-shake placeholder:text-red-400/70",
             )}
           />
+          <Tip label="Scénario & scènes · agent scénariste" side="top">
+            <button
+              type="button"
+              onClick={onOpenScenario}
+              disabled={!!job}
+              aria-label="Ouvrir le scénario"
+              className="absolute right-9 top-3 flex h-7 w-7 items-center justify-center rounded-lg text-zinc-500 transition-all duration-200 active:scale-90 hover:bg-white/10 hover:text-[#D2FF00] disabled:opacity-50"
+            >
+              <Clapperboard size={14} />
+            </button>
+          </Tip>
           <Tip
             label={hasStoryboard ? "Storyboard actif - regenerer" : "AI Director - Developper l'idee"}
             side="top"

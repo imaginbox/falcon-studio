@@ -407,6 +407,20 @@ export function useStudio() {
   }, [toast]);
 
   /** Repart d'une fiche vierge : c'est le point d'entrée « Nouvelle vidéo ». */
+  const applyScenario = useCallback(
+    (scenes: StoryboardClip[], idea: string) => {
+      if (job || !scenes.length) return;
+      const clean = scenes.map((s, i) => ({ ...s, index: i + 1, duration: 5 })).slice(0, 5);
+      setModeState("t2v");
+      setPrompt(clean[0]?.prompt ?? idea);
+      setStoryboard(clean);
+      setSegments(clean.length);
+      setFocusNonce((n) => n + 1);
+      toast("ok", `${clean.length} scène${clean.length > 1 ? "s" : ""} chargée${clean.length > 1 ? "s" : ""} · 5 s chacune`);
+    },
+    [job, toast],
+  );
+
   const newVideo = useCallback(() => {
     if (job) return;
     [startFrame, endFrame, sourceVideo, ...refs].forEach((a) => a && revokeAsset(a));
@@ -479,6 +493,7 @@ export function useStudio() {
     extendScene,
     reuse,
     newVideo,
+    applyScenario,
     deleteClips,
     clearLibrary,
     toasts,

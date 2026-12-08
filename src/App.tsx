@@ -7,6 +7,7 @@ import { ClipTimeline } from "./components/ClipTimeline";
 import { FloatingDock } from "./components/FloatingDock";
 import { WorkflowMapper } from "./components/mapper/WorkflowMapper";
 import { MediaManager } from "./components/MediaManager";
+import { ScenarioStudio } from "./components/ScenarioStudio";
 import { SettingsModal } from "./components/SettingsModal";
 import { Toasts } from "./components/Toasts";
 import { UpdateBanner } from "./components/UpdateBanner";
@@ -18,7 +19,7 @@ export default function App() {
   const s = useStudio();
   const [immersive, setImmersive] = useState(false);
   const [timelineOpen, setTimelineOpen] = useState(true);
-  const [modal, setModal] = useState<"mapper" | "settings" | "media" | null>(null);
+  const [modal, setModal] = useState<"mapper" | "settings" | "media" | "scenario" | null>(null);
 
   // measure the floating bottom stack (timeline + dock) so the stage can fit above it
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -64,6 +65,7 @@ export default function App() {
         onOpenMapper={() => setModal("mapper")}
         onOpenSettings={() => setModal("settings")}
         onOpenMedia={() => setModal("media")}
+        onOpenScenario={() => setModal("scenario")}
         onNewVideo={() => {
           s.newVideo();
           setModal(null);
@@ -109,6 +111,7 @@ export default function App() {
             onGenerate={s.generate}
             onCancel={s.cancel}
             onOpenMapper={() => setModal("mapper")}
+            onOpenScenario={() => setModal("scenario")}
           />
         </div>
       </div>
@@ -144,6 +147,13 @@ export default function App() {
           onNew={s.newVideo}
           onDelete={s.deleteClips}
           onClearAll={s.clearLibrary}
+        />
+      )}
+      {modal === "scenario" && (
+        <ScenarioStudio
+          onClose={() => setModal(null)}
+          onApply={s.applyScenario}
+          toast={s.toast}
         />
       )}
     </div>

@@ -55,6 +55,19 @@ git push origin v1.0.0
 3. Le workflow GitHub Actions (`.github/workflows/release.yml`) construit l'installateur, crée la release et y joint `latest.yml`.
 4. Les applications installées détectent la nouvelle version, téléchargent l'installateur et proposent le redémarrage.
 
+## Scénario & scènes (agent scénariste)
+
+Le bouton **🎬 Scénario** de la barre supérieure (ou l'icône clapper dans le champ de prompt) ouvre un éditeur dédié :
+
+1. Décrivez une **idée de départ**, un style et un nombre de scènes (1 à 5).
+2. L'agent LLM configuré dans **AI Director** la décortique en scènes de **5 secondes**, avec titre, logline, prompt vidéo, caméra, narration, dialogue, voix, musique et bruitages. Sans LLM joignable, un scénario de secours cohérent est produit.
+3. **Modifiez** librement chaque champ, réordonnez, dupliquez ou supprimez des scènes.
+4. **Écoutez** la narration/dialogue via la synthèse vocale du navigateur.
+5. **Enregistrez** le scénario dans l'application (liste avec titre/date) et rechargez-le plus tard.
+6. **Envoyer au Studio** charge les scènes comme storyboard et prépare la génération enchaînée.
+
+La durée cible de 5 s est transmise au backend, qui ajuste les frames du workflow ComfyUI (24 fps par défaut). La durée réelle du MP4 dépend donc aussi du workflow utilisé.
+
 ## Workflows et modèles
 
 Falcon Studio n'importe **pas** automatiquement les workflows enregistrés dans ComfyUI (ils vivent dans le navigateur de ComfyUI). Pour générer, importez un graphique exporté depuis ComfyUI via **Save (API Format)** :

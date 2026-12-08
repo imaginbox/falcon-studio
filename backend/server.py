@@ -658,6 +658,11 @@ async def run_job(job: Job, params: dict, uploads: dict[str, Path | None]) -> No
                 "reference": uploaded.get("reference_0") if mode in ("refs", "references") else None,
                 "source_video": uploaded.get("source_video") if mode == "edit" else None,
             }
+            # Durée cible des scènes (5 s par défaut) → frames du latents ComfyUI.
+            duration = float(params.get("duration") or 5)
+            fps = float(params.get("fps") or 24)
+            if "frames" in mapping:
+                values["frames"] = max(1, int(round(duration * fps)))
             applied = inject(graph, mapping, values)
             if "start_frame" not in applied and (index > 0 or mode in ("frames", "extend")):
                 print(f"  [!] workflow sans LoadImage → segment {index + 1} lancé en Text-to-Video")

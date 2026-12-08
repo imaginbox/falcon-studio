@@ -1,4 +1,4 @@
-import { Cpu, Film, FlaskConical, ListVideo, Plus, Settings2, Workflow } from "lucide-react";
+import { Clapperboard, Cpu, Film, FlaskConical, ListVideo, Plus, Settings2, Workflow } from "lucide-react";
 import type { ApiMode, BackendStatus } from "../types";
 import { cn } from "../utils/cn";
 import { IconButton } from "./ui/IconButton";
@@ -11,11 +11,12 @@ interface TopBarProps {
   onOpenMapper: () => void;
   onOpenSettings: () => void;
   onOpenMedia: () => void;
+  onOpenScenario: () => void;
   onNewVideo: () => void;
   hidden: boolean;
 }
 
-export function TopBar({ apiMode, status, onOpenMapper, onOpenSettings, onOpenMedia, onNewVideo, hidden }: TopBarProps) {
+export function TopBar({ apiMode, status, onOpenMapper, onOpenSettings, onOpenMedia, onOpenScenario, onNewVideo, hidden }: TopBarProps) {
   const live = apiMode === "live";
   const mock = apiMode === "mock";
   const ok = live && status.comfy;
@@ -87,6 +88,9 @@ export function TopBar({ apiMode, status, onOpenMapper, onOpenSettings, onOpenMe
           </IconButton>
           <IconButton label="Gestionnaire de vidéos" side="bottom" size="sm" className="rounded-full" onClick={onOpenMedia}>
             <Film size={16} />
+          </IconButton>
+          <IconButton label="Scénario & scènes" side="bottom" size="sm" className="rounded-full" onClick={onOpenScenario}>
+            <Clapperboard size={16} />
           </IconButton>
           <IconButton label="Mappeur de workflows" side="bottom" size="sm" className="rounded-full" onClick={onOpenMapper}>
             <Workflow size={16} />

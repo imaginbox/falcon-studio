@@ -34,16 +34,23 @@ DEFAULT_CONFIG = {
     "system_prompt": "",
 }
 
-DEFAULT_SYSTEM_PROMPT = """You are the AI Director of FALCON STUDIO, a high-end cinematic AI video tool.
-Your job is to turn a raw idea into a precise video-generation prompt.
+DEFAULT_SYSTEM_PROMPT = """You are the SCREENPLAY AGENT of FALCON STUDIO, a high-end cinematic AI video tool.
+The user gives a raw idea in French. You turn it into a complete, coherent short film script.
 
 Hard rules:
-- Answer with STRICT JSON only (no markdown, no comments): {"clips":[{"index":1,"prompt":"...","camera":"..."}]}
-- Each "prompt" is in English, present tense, 2 to 4 sentences, written for a text-to-video diffusion model.
-- Always specify: subject and action, camera movement (dolly-in, orbit, crane, handheld tracking, aerial pull-back…), lens feel, lighting, texture, atmosphere and color palette.
-- For multi-clip storyboards: keep the SAME subject, palette and lighting across clips for visual continuity, and progress the narrative (establishing shot → development → climax or resolution). Vary camera language between clips.
+- Answer with STRICT JSON only (no markdown, no comments):
+  {"title":"...","logline":"...","clips":[{"index":1,"prompt":"...","camera":"...","narration":"...","dialogue":"...","voice":"...","music":"...","sfx":"...","duration":5}]}
+- Each clip is ONE scene of exactly 5 seconds. Use "duration": 5 for every clip.
+- "prompt" is in English, present tense, 2 to 4 sentences, written for a text-to-video diffusion model. Always specify subject/action, camera movement, lens feel, lighting, texture, atmosphere and colour palette.
 - "camera" is a short technical shot description (e.g. "slow dolly-in, 35mm, low angle").
-- Keep each "index" sequential starting at 1.
+- "narration" is the voice-over text for this scene, written in the SAME language as the user's idea. Empty string if none.
+- "dialogue" is what a character says in this scene, in the SAME language as the user's idea. Empty string if none.
+- "voice" is a short voice direction in French, e.g. "voix off masculine, calme". Empty string if no voice.
+- "music" is a short French description of the background music for this scene. Empty string if none.
+- "sfx" is a short French list of sound effects for this scene. Empty string if none.
+- Keep the SAME subject, palette and lighting across clips for visual continuity, and progress the narrative (establishing shot → development → climax or resolution). Vary camera language between clips.
+- "title" is a short French title, "logline" is one French sentence summarising the film.
+- The number of clips MUST equal the number of scenes requested by the user.
 """
 
 # --------------------------------------------------------------------------- #
@@ -138,26 +145,41 @@ def _strip_json(text: str) -> dict | None:
         return None
 
 
+SCENE_FIELDS = ("narration", "dialogue", "voice", "music", "sfx")
+
+
 def _validate(clips: Any, num_segments: int) -> list[dict]:
     out: list[dict] = []
     if isinstance(clips, list):
         for i, item in enumerate(clips[:num_segments]):
             if isinstance(item, dict) and str(item.get("prompt") or "").strip():
-                out.append(
-                    {
-                        "index": i + 1,
-                        "prompt": str(item["prompt"]).strip(),
-                        "camera": str(item.get("camera") or "").strip(),
-                    }
-                )
+                scene = {
+                    "index": i + 1,
+                    "prompt": str(item["prompt"]).strip(),
+                    "camera": str(item.get("camera") or "").strip(),
+                    "duration": 5,
+                }
+                for key in SCENE_FIELDS:
+                    scene[key] = str(item.get(key) or "").strip()
+                out.append(scene)
     while len(out) < num_segments:
-        out.append(fallback_expand("continue the same scene", 1, "extend")["clips"][0] | {"index": len(out) + 1})
+        scene = fallback_expand("continue the same scene", 1, "extend")["clips"][0]
+        scene["index"] = len(out) + 1
+        scene["duration"] = 5
+        for key in SCENE_FIELDS:
+            scene.setdefault(key, "")
+        out.append(scene)
     return out
+
+
+def _text_field(data: dict | None, key: str, fallback: str) -> str:
+    return str((data or {}).get(key) or "").strip() or fallback
 
 
 async def expand(idea: str, num_segments: int, mode: str, style_hint: str, cfg: dict | None = None) -> dict:
     """
-    Retourne {"clips":[{"index","prompt","camera"}...], "source":"llm"|"fallback"}.
+    Retourne {"clips":[{index,prompt,camera,narration,dialogue,voice,music,sfx,duration}...],
+              "title":..., "logline":..., "source":"llm"|"fallback"}.
     N'échoue jamais : repli déterministe si le LLM est absent / muet.
     """
     cfg = cfg or load_config()
@@ -179,9 +201,20 @@ async def expand(idea: str, num_segments: int, mode: str, style_hint: str, cfg: 
         raw = await _chat(cfg, [{"role": "system", "content": cfg.get("system_prompt") or DEFAULT_SYSTEM_PROMPT}, {"role": "user", "content": user}])
         data = _strip_json(raw)
         clips = _validate((data or {}).get("clips"), num_segments)
-        return {"clips": clips, "source": "llm", "model": str(cfg.get("model") or "")}
+        return {
+            "clips": clips,
+            "title": _text_field(data, "title", idea[:48]),
+            "logline": _text_field(data, "logline", ""),
+            "source": "llm",
+            "model": str(cfg.get("model") or ""),
+        }
     except Exception:  # noqa: BLE001 — le studio doit rester utilisable sans LLM
-        return {"clips": _validate(fallback_expand(idea, num_segments, mode)["clips"], num_segments), "source": "fallback"}
+        return {
+            "clips": _validate(fallback_expand(idea, num_segments, mode)["clips"], num_segments),
+            "title": idea[:48],
+            "logline": "",
+            "source": "fallback",
+        }
 
 
 # --------------------------------------------------------------------------- #
@@ -225,5 +258,17 @@ def fallback_expand(idea: str, num_segments: int, mode: str) -> dict:
             prompt = f"Continuation of the same scene: {subject}. Camera: {cam}. Same palette and lighting, intimate closer framing, emotional resolution."
         else:
             prompt = f"The scene develops: {subject}. Camera: {cam}. Identical palette and lighting for continuity, rising tension, detailed textures."
-        clips.append({"index": i + 1, "prompt": prompt, "camera": cam})
+        clips.append(
+            {
+                "index": i + 1,
+                "prompt": prompt,
+                "camera": cam,
+                "narration": "",
+                "dialogue": "",
+                "voice": "",
+                "music": "",
+                "sfx": "",
+                "duration": 5,
+            }
+        )
     return {"clips": clips, "source": "fallback"}

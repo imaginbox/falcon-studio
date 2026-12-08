@@ -151,6 +151,7 @@ export interface GenerateParams {
   seedLocked?: boolean;
   segmentIndex: number;
   segmentTotal: number;
+  duration?: number;
   storyboard?: StoryboardClip[] | null;
   parentClip: Clip | null;
   startFrame: Asset | null;
@@ -163,6 +164,27 @@ export interface StoryboardClip {
   index: number;
   prompt: string;
   camera?: string;
+  /** voix off / narration de la scène */
+  narration?: string;
+  /** réplique d'un personnage */
+  dialogue?: string;
+  /** indication de voix (ex. "voix off masculine, calme") */
+  voice?: string;
+  /** musique de fond */
+  music?: string;
+  /** bruitages */
+  sfx?: string;
+  /** durée en secondes (5 par défaut) */
+  duration?: number;
+}
+
+export interface Scenario {
+  id: string;
+  title: string;
+  logline: string;
+  idea: string;
+  scenes: StoryboardClip[];
+  updatedAt: number;
 }
 
 export type DirectorPreset = "local" | "openrouter" | "groq" | "deepseek" | "gemini" | "custom";
