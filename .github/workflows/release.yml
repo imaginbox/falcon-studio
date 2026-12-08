@@ -5,6 +5,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de release à publier (ex. v1.0.0)"
+        required: false
+        default: "v1.0.0"
 
 permissions:
   contents: write
@@ -26,11 +31,16 @@ jobs:
         run: npm ci
 
       - name: Build installer
-        run: npm run dist
+        # electron-builder publie automatiquement sous CI ; on désactive cela
+        # et l'action ci-dessous se charge de créer/mettre à jour la release.
+        run: |
+          npm run build
+          npx electron-builder --win --x64 --publish never
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           files: |
             release/*.exe
             release/latest.yml
