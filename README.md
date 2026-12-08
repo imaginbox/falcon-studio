@@ -55,6 +55,15 @@ git push origin v1.0.0
 3. Le workflow GitHub Actions (`.github/workflows/release.yml`) construit l'installateur, crée la release et y joint `latest.yml`.
 4. Les applications installées détectent la nouvelle version, téléchargent l'installateur et proposent le redémarrage.
 
+## Workflows et modèles
+
+Falcon Studio n'importe **pas** automatiquement les workflows enregistrés dans ComfyUI (ils vivent dans le navigateur de ComfyUI). Pour générer, importez un graphique exporté depuis ComfyUI via **Save (API Format)** :
+
+- bouton **+** du sélecteur de workflow, ou glisser-déposer dans le **Workflow Mapper** ;
+- dans l'application installée, le bouton dossier du Workflow Mapper ouvre `%APPDATA%\Falcon Studio\backend\workflows`, où vous pouvez aussi copier vos `.json` (sous-dossiers `t2v`, `frames`, `references`, `edit`, `extend`).
+
+Les **modèles** (checkpoints, LoRA…) restent gérés par ComfyUI : c'est le nœud `CheckpointLoader` de votre workflow qui les sélectionne. Falcon Studio n'a pas besoin de les lister, il transmet le graphe à ComfyUI.
+
 ## Connexion ComfyUI
 
 Dans **Paramètres → Studio**, une ligne **ComfyUI · état de connexion** affiche en direct **Connecté** ou **Hors ligne**, avec un bouton de test. Le champ **URL ComfyUI** (par défaut `http://127.0.0.1:8188`) est transmis au backend, qui s'y connecte.

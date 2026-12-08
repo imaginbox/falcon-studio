@@ -108,6 +108,7 @@ export default function App() {
             onDirector={s.runDirector}
             onGenerate={s.generate}
             onCancel={s.cancel}
+            onOpenMapper={() => setModal("mapper")}
           />
         </div>
       </div>

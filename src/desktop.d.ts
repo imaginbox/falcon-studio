@@ -13,6 +13,7 @@ interface FalconDesktop {
   getUpdateState(): Promise<UpdateState>;
   checkForUpdates(): Promise<{ ok?: boolean; skipped?: boolean; version?: string | null; error?: string }>;
   installUpdate(): Promise<void>;
+  openWorkflowsFolder(): Promise<{ ok: boolean; path: string; error?: string }>;
   openExternal(url: string): Promise<void>;
   on(channel: string, callback: (payload: any) => void): () => void;
 }

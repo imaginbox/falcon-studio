@@ -416,6 +416,12 @@ ipcMain.handle("app:open-external", async (_event, target) => {
     /* ignore */
   }
 });
+ipcMain.handle("workflows:open-folder", async () => {
+  const dir = path.join(app.getPath("userData"), "backend", "workflows");
+  fs.mkdirSync(dir, { recursive: true });
+  const error = await shell.openPath(dir);
+  return { ok: !error, path: dir, error };
+});
 
 /* ------------------------------------------------------------------ */
 /* Cycle de vie                                                        */

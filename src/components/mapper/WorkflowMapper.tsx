@@ -16,6 +16,7 @@ import {
   WandSparkles,
   Workflow,
   Dices,
+  FolderOpen,
   type LucideIcon,
 } from "lucide-react";
 import { api } from "../../services/apiService";
@@ -268,6 +269,18 @@ export function WorkflowMapper({ workflows, initialId, onClose, onChanged, toast
           <Workflow size={16} className="text-[#D2FF00]" />
           <span className="font-display text-[11px] font-bold tracking-[0.32em] text-white">WORKFLOW MAPPER</span>
         </>
+      }
+      headerRight={
+        typeof window !== "undefined" && window.falconDesktop ? (
+          <IconButton
+            label="Ouvrir le dossier des workflows"
+            size="sm"
+            side="bottom"
+            onClick={() => window.falconDesktop?.openWorkflowsFolder()}
+          >
+            <FolderOpen size={16} />
+          </IconButton>
+        ) : undefined
       }
     >
       <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">

@@ -20,6 +20,7 @@ interface FloatingDockProps {
   onDirector: () => void;
   onGenerate: () => void;
   onCancel: () => void;
+  onOpenMapper: () => void;
 }
 
 const PLACEHOLDERS: Record<string, string> = {
@@ -30,7 +31,7 @@ const PLACEHOLDERS: Record<string, string> = {
   extend: "Que se passe-t-il ensuite ?",
 };
 
-export function FloatingDock({ composer: c, workflows, activeClip, clipLookup, job, invalid, focusNonce, directorBusy, hasStoryboard, onDirector, onGenerate, onCancel }: FloatingDockProps) {
+export function FloatingDock({ composer: c, workflows, activeClip, clipLookup, job, invalid, focusNonce, directorBusy, hasStoryboard, onDirector, onGenerate, onCancel, onOpenMapper }: FloatingDockProps) {
   const area = useRef<HTMLTextAreaElement>(null);
 
   // auto-extensible prompt
@@ -135,7 +136,7 @@ export function FloatingDock({ composer: c, workflows, activeClip, clipLookup, j
         </div>
       </div>
 
-      <ParamsBar composer={c} workflows={workflows} job={job} onGenerate={onGenerate} onCancel={onCancel} />
+      <ParamsBar composer={c} workflows={workflows} job={job} onGenerate={onGenerate} onCancel={onCancel} onOpenMapper={onOpenMapper} />
     </div>
   );
 }

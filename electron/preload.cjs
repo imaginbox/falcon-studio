@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld("falconDesktop", {
   getUpdateState: () => ipcRenderer.invoke("updates:state"),
   checkForUpdates: () => ipcRenderer.invoke("updates:check"),
   installUpdate: () => ipcRenderer.invoke("updates:install"),
+  openWorkflowsFolder: () => ipcRenderer.invoke("workflows:open-folder"),
   openExternal: (url) => ipcRenderer.invoke("app:open-external", url),
   on: (channel, callback) => {
     const listener = (_event, ...args) => callback(...args);

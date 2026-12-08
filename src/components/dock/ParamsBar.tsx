@@ -19,7 +19,7 @@ function RatioGlyph({ ratio, size = 14 }: { ratio: Ratio; size?: number }) {
 }
 
 /* ---------------- Workflow ---------------- */
-function WorkflowPicker({ composer, workflows }: { composer: Composer; workflows: WorkflowInfo[] }) {
+function WorkflowPicker({ composer, workflows, onOpenMapper }: { composer: Composer; workflows: WorkflowInfo[]; onOpenMapper: () => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useClickOutside(ref, () => setOpen(false), open);
@@ -30,15 +30,33 @@ function WorkflowPicker({ composer, workflows }: { composer: Composer; workflows
       <Tip label="Workflow" side="top" disabled={open}>
         <button className={cn(pill, open && "bg-white/10 text-white")} onClick={() => setOpen((o) => !o)}>
           <Workflow size={14} className="text-[#D2FF00]" />
-          <span className="max-w-[112px] truncate">{current?.name ?? "—"}</span>
+          <span className={cn("max-w-[112px] truncate", !workflows.length && "text-amber-400/80")}>
+            {current?.name ?? (workflows.length ? "—" : "Aucun workflow")}
+          </span>
           <ChevronUp size={12} className={cn("text-zinc-500 transition-transform", !open && "rotate-180")} />
         </button>
       </Tip>
       {open && (
         <div className="absolute bottom-full left-0 z-50 mb-2 w-64 rounded-2xl glass glass-pop p-1.5 animate-pop">
-          {workflows.length === 0 &&
-            [0, 1, 2].map((i) => <div key={i} className="m-1 h-9 animate-pulse rounded-xl bg-white/5" />)}
-          {workflows.map((w) => {
+          {workflows.length === 0 ? (
+            <div className="p-2 text-center">
+              <p className="text-[11px] font-semibold text-zinc-200">Aucun workflow importé</p>
+              <p className="mt-1 text-[10px] leading-relaxed text-zinc-500">
+                Falcon Studio n'importe pas automatiquement les workflows de ComfyUI. Exportez un graph depuis ComfyUI avec « Save (API Format) », puis importez le .json ici.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onOpenMapper();
+                }}
+                className="mt-2.5 w-full rounded-xl bg-[#D2FF00] px-3 py-2 text-[11px] font-bold text-black transition hover:brightness-110"
+              >
+                Ouvrir le Workflow Mapper
+              </button>
+            </div>
+          ) : (
+            workflows.map((w) => {
             const ok = w.modes.includes(composer.mode);
             const sel = w.id === composer.workflowId;
             return (
@@ -65,7 +83,8 @@ function WorkflowPicker({ composer, workflows }: { composer: Composer; workflows
                 <Check size={13} className={cn("text-[#D2FF00]", sel ? "opacity-100" : "opacity-0")} />
               </button>
             );
-          })}
+            })
+          )}
         </div>
       )}
     </div>
@@ -150,16 +169,17 @@ interface ParamsBarProps {
   job: JobState | null;
   onGenerate: () => void;
   onCancel: () => void;
+  onOpenMapper: () => void;
 }
 
-export function ParamsBar({ composer: c, workflows, job, onGenerate, onCancel }: ParamsBarProps) {
+export function ParamsBar({ composer: c, workflows, job, onGenerate, onCancel, onOpenMapper }: ParamsBarProps) {
   const busy = !!job;
   const pct = job ? Math.round(job.progress * 100) : 0;
   const segDisabled = c.mode === "edit";
 
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5">
-      <WorkflowPicker composer={c} workflows={workflows} />
+      <WorkflowPicker composer={c} workflows={workflows} onOpenMapper={onOpenMapper} />
       <RatioPicker composer={c} />
 
       <Tip label="Résolution" side="top">
